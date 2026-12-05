@@ -1,16 +1,58 @@
 
+// ─── Costos fijos ─────────────────────────────────────────────────────────────
+
+class CostoFijo {
+  final String id;
+  String nombre;
+  int montoMensual;
+
+  CostoFijo({required this.id, required this.nombre, required this.montoMensual});
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'nombre': nombre,
+        'montoMensual': montoMensual,
+      };
+
+  factory CostoFijo.fromJson(Map<String, dynamic> j) => CostoFijo(
+        id: j['id'],
+        nombre: j['nombre'],
+        montoMensual: (j['montoMensual'] as num).toInt(),
+      );
+}
+
 // ─── Insumos ──────────────────────────────────────────────────────────────────
 
 class InsumoModel {
   final String id;
   String nombre;
+  double costoUnitario;
+  String unidad;       // 'unidad', 'g', 'ml', 'kg', 'l'
+  bool soloParaCosteo; // no aparece en stock, solo en costeo
 
-  InsumoModel({required this.id, required this.nombre});
+  InsumoModel({
+    required this.id,
+    required this.nombre,
+    this.costoUnitario = 0,
+    this.unidad = 'unidad',
+    this.soloParaCosteo = false,
+  });
 
-  Map<String, dynamic> toJson() => {'id': id, 'nombre': nombre};
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'nombre': nombre,
+        if (costoUnitario > 0) 'costoUnitario': costoUnitario,
+        if (unidad != 'unidad') 'unidad': unidad,
+        if (soloParaCosteo) 'soloParaCosteo': soloParaCosteo,
+      };
 
-  factory InsumoModel.fromJson(Map<String, dynamic> j) =>
-      InsumoModel(id: j['id'], nombre: j['nombre']);
+  factory InsumoModel.fromJson(Map<String, dynamic> j) => InsumoModel(
+        id: j['id'],
+        nombre: j['nombre'],
+        costoUnitario: (j['costoUnitario'] ?? 0).toDouble(),
+        unidad: j['unidad'] ?? 'unidad',
+        soloParaCosteo: j['soloParaCosteo'] ?? false,
+      );
 }
 
 // IDs semilla (usados también por TamanoBebida para descontar stock automáticamente)

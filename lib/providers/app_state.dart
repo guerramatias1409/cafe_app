@@ -50,6 +50,10 @@ class AppState extends ChangeNotifier {
   // ── Historial de cambios de precio
   List<CambioPrecio> cambiosPrecio = [];
 
+  // ── Costos fijos (para costeo)
+  List<CostoFijo> costosFijos = [];
+  int facturacionMensualEsperada = 0;
+
   // ── Firestore
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
@@ -116,6 +120,100 @@ class AppState extends ChangeNotifier {
       costo += precio * e.value;
     }
     return costo;
+  }
+
+  // ── Costeo ─────────────────────────────────────────────────────────────────
+
+  /// Costo de un producto usando costoUnitario de cada InsumoModel.
+  /// Retorna null si algún insumo no tiene costo cargado.
+  double? costeoProducto(Producto p) {
+    double costo = 0;
+    for (final e in p.insumosConsumidos.entries) {
+      final insumo = insumos.firstWhere((i) => i.id == e.key,
+          orElse: () => InsumoModel(id: e.key, nombre: e.key));
+      if (insumo.costoUnitario <= 0) return null;
+      costo += insumo.costoUnitario * e.value;
+    }
+    for (final e in p.productosConsumidos.entries) {
+      final sub = productos.firstWhere((pr) => pr.id == e.key,
+          orElse: () => Producto(id: e.key, nombre: e.key, precio: 0, categoriaId: ''));
+      final subcosto = costeoProducto(sub);
+      if (subcosto == null) return null;
+      costo += subcosto * e.value;
+    }
+    return costo;
+  }
+
+  /// Costo de un combo usando costoUnitario de cada InsumoModel.
+  double? costeoCombo(Combo c) {
+    double costo = 0;
+    for (final e in c.insumos.entries) {
+      final insumo = insumos.firstWhere((i) => i.id == e.key,
+          orElse: () => InsumoModel(id: e.key, nombre: e.key));
+      if (insumo.costoUnitario <= 0) return null;
+      costo += insumo.costoUnitario * e.value;
+    }
+    for (final e in c.productosConsumidos.entries) {
+      final sub = productos.firstWhere((pr) => pr.id == e.key,
+          orElse: () => Producto(id: e.key, nombre: e.key, precio: 0, categoriaId: ''));
+      final subcosto = costeoProducto(sub);
+      if (subcosto == null) return null;
+      costo += subcosto * e.value;
+    }
+    return costo;
+  }
+
+  // ── Costos fijos ───────────────────────────────────────────────────────────
+
+  int get totalCostosFijos =>
+      costosFijos.fold(0, (s, c) => s + c.montoMensual);
+
+  /// Ratio: qué porción de cada peso vendido va a cubrir costos fijos.
+  double get ratioCostosFijos =>
+      facturacionMensualEsperada > 0 ? totalCostosFijos / facturacionMensualEsperada : 0;
+
+  /// Costo de estructura asignado a un ítem según su precio de venta.
+  double costoEstructura(int precio) => precio * ratioCostosFijos;
+
+  void guardarCostoFijo(CostoFijo cf) {
+    final idx = costosFijos.indexWhere((c) => c.id == cf.id);
+    if (idx >= 0) {
+      costosFijos[idx] = cf;
+    } else {
+      costosFijos.add(cf);
+    }
+    _saveCostosFijosToDb();
+    notifyListeners();
+  }
+
+  void eliminarCostoFijo(String id) {
+    costosFijos.removeWhere((c) => c.id == id);
+    _saveCostosFijosToDb();
+    notifyListeners();
+  }
+
+  void setFacturacionMensual(int valor) {
+    facturacionMensualEsperada = valor;
+    _saveCostosFijosToDb();
+    notifyListeners();
+  }
+
+  Future<void> _saveCostosFijosToDb() => _db.collection('config').doc('costos_fijos').set({
+        'items': costosFijos.map((c) => c.toJson()).toList(),
+        'facturacionMensual': facturacionMensualEsperada,
+      });
+
+  void guardarInsumo(InsumoModel insumo) {
+    final idx = insumos.indexWhere((i) => i.id == insumo.id);
+    if (idx >= 0) {
+      insumos[idx] = insumo;
+    } else {
+      insumos.add(insumo);
+      stock.putIfAbsent(insumo.id, () => StockEntry(insumoId: insumo.id, inicial: 0));
+    }
+    _sortInsumos();
+    _saveInsumosToDb();
+    notifyListeners();
   }
 
   bool stockBajoMinimo(String insumoId) {
@@ -295,6 +393,16 @@ class AppState extends ChangeNotifier {
     for (final d in cuentasSnap.docs) {
       final cuenta = CuentaMesa.fromJson(Map<String, dynamic>.from(d.data()));
       cuentasAbiertas[cuenta.mesaId] = cuenta;
+    }
+
+    // Costos fijos
+    final costosFijosDoc = await _db.collection('config').doc('costos_fijos').get();
+    if (costosFijosDoc.exists) {
+      final data = costosFijosDoc.data()!;
+      costosFijos = (data['items'] as List? ?? [])
+          .map((j) => CostoFijo.fromJson(Map<String, dynamic>.from(j)))
+          .toList();
+      facturacionMensualEsperada = (data['facturacionMensual'] as num?)?.toInt() ?? 0;
     }
 
     // Salon config

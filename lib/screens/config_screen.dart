@@ -7,6 +7,7 @@ import '../models/models.dart';
 import '../providers/app_state.dart';
 import '../theme.dart';
 import '../widgets/shared_widgets.dart';
+import 'costeo_screen.dart' show showInsumoDialog;
 
 class ConfigScreen extends StatelessWidget {
   const ConfigScreen({super.key});
@@ -1617,7 +1618,7 @@ class _InsumosList extends StatelessWidget {
             )),
         const SizedBox(height: 4),
         OutlinedButton.icon(
-          onPressed: () => _showInsumoDialog(context, state),
+          onPressed: () => showInsumoDialog(context, state),
           icon: const Icon(Icons.add, size: 18),
           label: const Text('Nuevo insumo'),
           style: OutlinedButton.styleFrom(
@@ -1631,37 +1632,6 @@ class _InsumosList extends StatelessWidget {
     );
   }
 
-  void _showInsumoDialog(BuildContext context, AppState state, [InsumoModel? existing]) {
-    final ctrl = TextEditingController(text: existing?.nombre ?? '');
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(existing == null ? 'Nuevo insumo' : 'Editar insumo'),
-        content: TextField(
-          controller: ctrl,
-          decoration: const InputDecoration(labelText: 'Nombre del insumo'),
-          textCapitalization: TextCapitalization.sentences,
-          autofocus: true,
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
-          ElevatedButton(
-            onPressed: () {
-              final nombre = ctrl.text.trim();
-              if (nombre.isEmpty) return;
-              if (existing == null) {
-                state.agregarInsumo(nombre);
-              } else {
-                state.editarInsumo(existing.id, nombre);
-              }
-              Navigator.pop(ctx);
-            },
-            child: const Text('Guardar'),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _InsumoListTile extends StatelessWidget {
@@ -1683,15 +1653,39 @@ class _InsumoListTile extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(insumo.nombre,
-                style: const TextStyle(fontWeight: FontWeight.w500)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Text(insumo.nombre,
+                      style: const TextStyle(fontWeight: FontWeight.w500)),
+                  if (insumo.soloParaCosteo) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppTheme.brownMed.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: const Text('costeo',
+                          style: TextStyle(fontSize: 10, color: AppTheme.brownMed)),
+                    ),
+                  ],
+                ]),
+                if (insumo.costoUnitario > 0)
+                  Text(
+                    '\$${insumo.costoUnitario % 1 == 0 ? insumo.costoUnitario.toInt() : insumo.costoUnitario}/${insumo.unidad}',
+                    style: const TextStyle(fontSize: 11, color: AppTheme.grey600),
+                  ),
+              ],
+            ),
           ),
-          Text('Stock: $actual',
-              style: const TextStyle(fontSize: 12, color: AppTheme.grey600)),
+          if (!insumo.soloParaCosteo)
+            Text('Stock: $actual',
+                style: const TextStyle(fontSize: 12, color: AppTheme.grey600)),
           const SizedBox(width: 8),
           GestureDetector(
-            onTap: () => _InsumosList(state: state)
-                ._showInsumoDialog(context, state, insumo),
+            onTap: () => showInsumoDialog(context, state, insumo),
             child: const Icon(Icons.edit_outlined, size: 18, color: AppTheme.grey600),
           ),
           const SizedBox(width: 8),

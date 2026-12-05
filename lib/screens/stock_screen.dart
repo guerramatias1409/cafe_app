@@ -31,7 +31,9 @@ class StockScreen extends StatelessWidget {
           // ── Insumos dinámicos ─────────────────────────────────────────────
           const SectionHeader('Insumos'),
           const SizedBox(height: 8),
-          ...state.insumos.map((insumo) {
+          ...state.insumos
+              .where((i) => !i.soloParaCosteo)
+              .map((insumo) {
             final entry = state.stock[insumo.id] ??
                 StockEntry(insumoId: insumo.id, inicial: 0);
             return Padding(
