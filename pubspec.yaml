@@ -18,10 +18,12 @@ dependencies:
   uuid: ^4.3.3
   blue_thermal_printer: ^1.1.0
   permission_handler: ^11.3.1
-  firebase_core: ^2.27.0
-  cloud_firestore: ^4.15.0
-  share_plus: ^7.2.1
+  firebase_core: ^3.13.0
+  cloud_firestore: ^5.6.6
+  share_plus: ^10.0.0
   path_provider: ^2.1.2
+  loyalty_flutter:
+    path: /Users/matiasguerra/Docs/Development/loyalty_flutter
 
 dev_dependencies:
   flutter_test:

@@ -18,7 +18,7 @@ import 'screens/mesas_screen.dart';
 import 'screens/costeo_screen.dart';
 import 'theme.dart';
 
-const _loyaltyTenantId = 'cafe_guerra';
+const _loyaltyTenantId = 'perbast_cafe';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -78,8 +78,15 @@ class _ShellState extends State<_Shell> {
   int _idx = 0;
 
   static const _labels = [
-    'Mesas', 'Ventas', 'Stock', 'Compras',
-    'Resumen', 'Historial', 'Costeo', 'Fideliz.', 'Config',
+    'Mesas',
+    'Ventas',
+    'Stock',
+    'Compras',
+    'Resumen',
+    'Historial',
+    'Costeo',
+    'Fideliz.',
+    'Config',
   ];
   static const _icons = [
     Icons.table_restaurant_outlined,
@@ -145,12 +152,12 @@ class _ShellState extends State<_Shell> {
           const ResumenScreen(),
           const HistorialScreen(),
           const CosteoScreen(),
-          // MostradorScreen(
-          //   clienteService: ClienteService(
-          //     tenantId: _loyaltyTenantId,
-          //     db: FirebaseFirestore.instanceFor(app: Firebase.app('loyalty')),
-          //   ),
-          // ),
+          MostradorScreen(
+            clienteService: ClienteService(
+              tenantId: _loyaltyTenantId,
+              db: FirebaseFirestore.instanceFor(app: Firebase.app('loyalty')),
+            ),
+          ),
           const ConfigScreen(),
         ],
       ),
