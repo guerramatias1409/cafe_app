@@ -6,6 +6,7 @@ import '../providers/app_state.dart';
 import '../theme.dart';
 import 'ventas_screen.dart' show SelectorPanel;
 import '../widgets/print_dialog.dart';
+import '../widgets/vuelto_section.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // MESAS SCREEN
@@ -1209,6 +1210,17 @@ class _DialogoCobrarState extends State<_DialogoCobrar> {
 
   bool get _valido => _sumaPagos == _total && _pagos.isNotEmpty;
 
+  /// Lo que el cliente paga en efectivo (pagos en efectivo + propina en efectivo).
+  int get _montoEfectivo {
+    var monto = _pagos
+        .where((p) => p.medioPago == MedioPago.efectivo)
+        .fold(0, (s, p) => s + p.monto);
+    if (_conPropina && _propina > 0 && _propinaMedio == MedioPago.efectivo) {
+      monto += _propina;
+    }
+    return monto;
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -1310,6 +1322,12 @@ class _DialogoCobrarState extends State<_DialogoCobrar> {
                   ),
                 ],
               ),
+            ],
+
+            // Paga con / vuelto (solo si hay algo en efectivo)
+            if (_montoEfectivo > 0) ...[
+              const Divider(height: 24),
+              VueltoSection(montoEfectivo: _montoEfectivo),
             ],
           ],
         ),
