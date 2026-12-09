@@ -7,6 +7,7 @@ import '../providers/app_state.dart';
 import '../theme.dart';
 import '../widgets/shared_widgets.dart';
 import '../widgets/print_dialog.dart';
+import '../widgets/vuelto_section.dart';
 
 final _moneda = NumberFormat.currency(locale: 'es_AR', symbol: '\$', decimalDigits: 0);
 
@@ -744,6 +745,22 @@ class _CarritoPanelState extends State<_CarritoPanel> {
     }
   }
 
+  /// Lo que el cliente paga en efectivo: la parte en efectivo de la venta
+  /// (considerando pago dividido) más la propina si es en efectivo.
+  int get _montoEfectivo {
+    final w = widget;
+    final dividido = w.pagoDividido && w.montoPago2 > 0 && w.montoPago2 < w.total;
+    var monto = 0;
+    if (w.medioPago == MedioPago.efectivo) {
+      monto += dividido ? w.total - w.montoPago2 : w.total;
+    }
+    if (dividido && w.medioPago2 == MedioPago.efectivo) monto += w.montoPago2;
+    if (w.propina > 0 && w.propinaMedioPago == MedioPago.efectivo) {
+      monto += w.propina;
+    }
+    return monto;
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -973,6 +990,10 @@ class _CarritoPanelState extends State<_CarritoPanel> {
                             style: const TextStyle(fontSize: 13, color: AppTheme.grey600)),
                       ],
                     ),
+                  ],
+                  if (_montoEfectivo > 0) ...[
+                    const Divider(height: 24),
+                    VueltoSection(montoEfectivo: _montoEfectivo),
                   ],
                   const SizedBox(height: 14),
                   Row(
