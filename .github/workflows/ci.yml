@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  analyze-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.29.3
+          channel: stable
+          cache: true
+
+      # loyalty_flutter es una dependencia local (path) que no existe en el
+      # servidor, y lib/main.dart es el único archivo que la usa (junto con
+      # firebase_options.dart, que está en .gitignore). Solo en el CI se quita
+      # la dependencia y se excluye main.dart del análisis.
+      - name: Quitar dependencias locales
+        run: |
+          sed -i '/loyalty_flutter:/,+1d' pubspec.yaml
+          rm -f pubspec.lock
+          printf '\nanalyzer:\n  exclude:\n    - lib/main.dart\n' >> analysis_options.yaml
+
+      - run: flutter pub get
+
+      - name: flutter analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: flutter test
+        run: flutter test
