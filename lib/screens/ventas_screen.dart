@@ -838,49 +838,50 @@ class _CarritoPanelState extends State<_CarritoPanel> {
         if (widget.carrito.isNotEmpty) ...[
           const SizedBox(height: 20),
 
+          // TODO: oculto temporalmente (Extras)
           // Extras del pedido
-          if (widget.state.extrasPedido.isNotEmpty)
-            Padding(
-              padding: isLandscape
-                  ? const EdgeInsets.symmetric(horizontal: 20)
-                  : EdgeInsets.zero,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SectionHeader('Extras'),
-                  const SizedBox(height: 8),
-                  ...widget.state.extrasPedido.asMap().entries.map((e) {
-                    final idx = e.key;
-                    final insumoId = e.value;
-                    final nombre = widget.state.insumos
-                        .firstWhere((i) => i.id == insumoId,
-                            orElse: () => InsumoModel(id: insumoId, nombre: insumoId))
-                        .nombre;
-                    final cant = _cantExtras.length > idx ? _cantExtras[idx] : 0;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(nombre,
-                                style: const TextStyle(
-                                    fontSize: 14, color: AppTheme.brownDark)),
-                          ),
-                          _CounterButton(
-                            count: cant,
-                            onDecrement: cant > 0
-                                ? () => setState(() => _cantExtras[idx]--)
-                                : null,
-                            onIncrement: () => setState(() => _cantExtras[idx]++),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
-                  const SizedBox(height: 4),
-                ],
-              ),
-            ),
+          // if (widget.state.extrasPedido.isNotEmpty)
+          //   Padding(
+          //     padding: isLandscape
+          //         ? const EdgeInsets.symmetric(horizontal: 20)
+          //         : EdgeInsets.zero,
+          //     child: Column(
+          //       crossAxisAlignment: CrossAxisAlignment.start,
+          //       children: [
+          //         const SectionHeader('Extras'),
+          //         const SizedBox(height: 8),
+          //         ...widget.state.extrasPedido.asMap().entries.map((e) {
+          //           final idx = e.key;
+          //           final insumoId = e.value;
+          //           final nombre = widget.state.insumos
+          //               .firstWhere((i) => i.id == insumoId,
+          //                   orElse: () => InsumoModel(id: insumoId, nombre: insumoId))
+          //               .nombre;
+          //           final cant = _cantExtras.length > idx ? _cantExtras[idx] : 0;
+          //           return Padding(
+          //             padding: const EdgeInsets.only(bottom: 8),
+          //             child: Row(
+          //               children: [
+          //                 Expanded(
+          //                   child: Text(nombre,
+          //                       style: const TextStyle(
+          //                           fontSize: 14, color: AppTheme.brownDark)),
+          //                 ),
+          //                 _CounterButton(
+          //                   count: cant,
+          //                   onDecrement: cant > 0
+          //                       ? () => setState(() => _cantExtras[idx]--)
+          //                       : null,
+          //                   onIncrement: () => setState(() => _cantExtras[idx]++),
+          //                 ),
+          //               ],
+          //             ),
+          //           );
+          //         }),
+          //         const SizedBox(height: 4),
+          //       ],
+          //     ),
+          //   ),
 
           // Medio de pago
           Padding(
@@ -1536,6 +1537,7 @@ class _VentaRowState extends State<_VentaRow> {
   }
 }
 
+// ignore: unused_element (se usa en Extras, oculto temporalmente)
 class _CounterButton extends StatelessWidget {
   final int count;
   final VoidCallback? onDecrement;
